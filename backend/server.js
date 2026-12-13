@@ -6,17 +6,18 @@ const app=express();
 const wishlistRoutes = require("./routes/wishlistRoutes");
 
 
+
 const allowedOrigins = [
     "http://localhost:5173",
-    process.env.FRONTEND_URL
-].filter(Boolean);
+    "https://deal-radar-bice.vercel.app"
+];
 
 const corsOptions = {
-    origin: function (origin, callback) {
+    origin: (origin, callback) => {
         if (!origin || allowedOrigins.includes(origin)) {
             callback(null, true);
         } else {
-            callback(new Error("Not allowed by CORS"));
+            callback(new Error(`CORS blocked origin: ${origin}`));
         }
     },
     methods: ["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
@@ -24,6 +25,7 @@ const corsOptions = {
 };
 
 app.use(cors(corsOptions));
+
 
 app.use(express.json());
 app.use("/offers", offerRoutes);
