@@ -12,74 +12,72 @@ import VerifyEmail from "./pages/VerifyEmail"
 import { useAuth } from "./hooks/useAuth";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Profile from "./pages/Profile";
-import { apiRequest } from "./api";
-
+import { apiRequest, API_URL } from "./api";
 function App() {
- 
+
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [sortBy, setSortBy] = useState("default");
   const [wishlistOffers, setWishlistOffers] = useState([]);
   const [loadingWishlist, setLoadingWishlist] = useState(false);
   const [offers, setOffers] = useState([]);
-const [loadingOffers, setLoadingOffers] = useState(true);
-const [error, setError] = useState("");
+  const [loadingOffers, setLoadingOffers] = useState(true);
+  const [error, setError] = useState("");
   const { user, loading, logout } = useAuth();
 
 
-useEffect(() => {
+  useEffect(() => {
     async function fetchOffers() {
-        try {
-            setLoadingOffers(true);
-            setError("");
+      try {
+        setLoadingOffers(true);
+        setError("");
 
-            const response = await fetch("http://localhost:5000/offers");
-
-            if (!response.ok) {
-                throw new Error("Failed to fetch offers");
-            }
-
-            const data = await response.json();
-
-            setOffers(data);
-
-        } catch (error) {
-            console.error("Error fetching offers:", error);
-            setError(error.message);
-
-        } finally {
-            setLoadingOffers(false);
+        const response = await fetch(`${API_URL}/offers`);
+        if (!response.ok) {
+          throw new Error("Failed to fetch offers");
         }
+
+        const data = await response.json();
+
+        setOffers(data);
+
+      } catch (error) {
+        console.error("Error fetching offers:", error);
+        setError(error.message);
+
+      } finally {
+        setLoadingOffers(false);
+      }
     }
 
     fetchOffers();
 
-}, []);
+  }, []);
 
-useEffect(() => {
+  useEffect(() => {
     async function fetchWishlist() {
-        if (!user) {
-            setWishlistOffers([]);
-            return;
-        }
+      if (!user) {
+        setWishlistOffers([]);
+        return;
+      }
 
-        try {
-            setLoadingWishlist(true);
+      try {
+        setLoadingWishlist(true);
 
-            const data = await apiRequest("/wishlist", user);
+        const data = await apiRequest("/wishlist", user);
 
-            setWishlistOffers(data);
+        setWishlistOffers(data);
 
-        } catch (error) {
-            console.error("Failed to fetch wishlist:", error);
+      } catch (error) {
+        console.error("Failed to fetch wishlist:", error);
 
-        } finally {
-            setLoadingWishlist(false);
-        }
+      } finally {
+        setLoadingWishlist(false);
+      }
     }
 
     fetchWishlist();
-}, [user]);
+  }, [user]);
 
   const filteredOffers = offers.filter(function (offer) {
     const matchesSearch = offer.brand.toLowerCase().includes(search.toLowerCase()) ||
@@ -88,73 +86,73 @@ useEffect(() => {
     return matchesSearch && matchesCategory;
   });
 
- const sortedOffers = [...filteredOffers].sort(function (a, b) {
+  const sortedOffers = [...filteredOffers].sort(function (a, b) {
     if (sortBy === "highest") {
-        const discountA = parseFloat(a.discount);
-        const discountB = parseFloat(b.discount);
+      const discountA = parseFloat(a.discount);
+      const discountB = parseFloat(b.discount);
 
-        return discountB - discountA;
+      return discountB - discountA;
     }
 
     if (sortBy === "expiry") {
-        return new Date(a.expiryDate) - new Date(b.expiryDate);
+      return new Date(a.expiryDate) - new Date(b.expiryDate);
     }
 
     return 0;
-});
+  });
 
- 
-async function removeFromWishlist(id) {
+
+  async function removeFromWishlist(id) {
     try {
-        await apiRequest(
-            `/wishlist/${encodeURIComponent(id)}`,
-            user,
-            {
-                method: "DELETE"
-            }
-        );
-
-        setWishlistOffers((previous) =>
-            previous.filter((offer) => offer.id !== id)
-        );
-
-        console.log("Offer removed from wishlist!");
-
-    } catch (error) {
-        console.error("Failed to remove offer:", error);
-        alert(error.message);
-    }
-}
-
-async function addToWishlist(offer) {
-    try {
-        const alreadySaved = wishlistOffers.some(
-            (item) => item.id === offer.id
-        );
-
-        if (alreadySaved) {
-            return;
+      await apiRequest(
+        `/wishlist/${encodeURIComponent(id)}`,
+        user,
+        {
+          method: "DELETE"
         }
+      );
 
-        await apiRequest("/wishlist", user, {
-            method: "POST",
-            body: JSON.stringify({
-                offerId: offer.id
-            })
-        });
+      setWishlistOffers((previous) =>
+        previous.filter((offer) => offer.id !== id)
+      );
 
-        setWishlistOffers((previous) => [
-            ...previous,
-            offer
-        ]);
-
-        console.log("Offer added to wishlist!");
+      console.log("Offer removed from wishlist!");
 
     } catch (error) {
-        console.error("Failed to add offer:", error);
-        alert(error.message);
+      console.error("Failed to remove offer:", error);
+      alert(error.message);
     }
-}
+  }
+
+  async function addToWishlist(offer) {
+    try {
+      const alreadySaved = wishlistOffers.some(
+        (item) => item.id === offer.id
+      );
+
+      if (alreadySaved) {
+        return;
+      }
+
+      await apiRequest("/wishlist", user, {
+        method: "POST",
+        body: JSON.stringify({
+          offerId: offer.id
+        })
+      });
+
+      setWishlistOffers((previous) => [
+        ...previous,
+        offer
+      ]);
+
+      console.log("Offer added to wishlist!");
+
+    } catch (error) {
+      console.error("Failed to add offer:", error);
+      alert(error.message);
+    }
+  }
 
 
   const trendingRef = useRef(null);
@@ -205,33 +203,33 @@ async function addToWishlist(offer) {
 
               </div>
 
-             
-<div className="offer-container">
 
-    {loadingOffers ? (
-        <p>Loading offers...</p>
+              <div className="offer-container">
 
-    ) : error ? (
-        <p>{error}</p>
+                {loadingOffers ? (
+                  <p>Loading offers...</p>
 
-    ) : sortedOffers.length > 0 ? (
+                ) : error ? (
+                  <p>{error}</p>
 
-        sortedOffers.map((offer) => (
-            <OfferCard
-                key={offer.id}
-                offer={offer}
-                addToWishlist={addToWishlist}
-                isWishlisted={wishlistOffers.some(
-                    (item) => item.id === offer.id
+                ) : sortedOffers.length > 0 ? (
+
+                  sortedOffers.map((offer) => (
+                    <OfferCard
+                      key={offer.id}
+                      offer={offer}
+                      addToWishlist={addToWishlist}
+                      isWishlisted={wishlistOffers.some(
+                        (item) => item.id === offer.id
+                      )}
+                    />
+                  ))
+
+                ) : (
+                  <p>No offers found.</p>
                 )}
-            />
-        ))
 
-    ) : (
-        <p>No offers found.</p>
-    )}
-
-</div>
+              </div>
 
             </section>
 
@@ -240,9 +238,9 @@ async function addToWishlist(offer) {
 
       <Route path="/offer/:id"
         element={<OfferDetails offers={offers}
-        loadingOffers={loadingOffers}
-        error={error}
-        addToWishlist={addToWishlist}
+          loadingOffers={loadingOffers}
+          error={error}
+          addToWishlist={addToWishlist}
           wishlistOffers={wishlistOffers} />}
       />
 
@@ -267,7 +265,7 @@ async function addToWishlist(offer) {
           }
         />
 
-         <Route path="/profile" element={<Profile />} />
+        <Route path="/profile" element={<Profile />} />
       </Route>
 
       <Route path="/verify-email" element={<VerifyEmail />} />
