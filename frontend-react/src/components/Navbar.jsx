@@ -36,7 +36,7 @@ function Navbar() {
             <nav>
                 <Link to="/">Home</Link>
 
-                <Link to="/wishlist">💗</Link>
+                <Link to="/wishlist">💗Wishlist</Link>
 
                 {!loading && (
                     <div className="dropdown" ref={dropdownRef} >

@@ -18,7 +18,6 @@ function App() {
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
-  const [sortBy, setSortBy] = useState("default");
   const [wishlistOffers, setWishlistOffers] = useState([]);
   const [loadingWishlist, setLoadingWishlist] = useState(false);
   const [offers, setOffers] = useState([]);
@@ -87,20 +86,6 @@ function App() {
     return matchesSearch && matchesCategory;
   });
 
-  const sortedOffers = [...filteredOffers].sort(function (a, b) {
-    if (sortBy === "highest") {
-      const discountA = parseFloat(a.discount);
-      const discountB = parseFloat(b.discount);
-
-      return discountB - discountA;
-    }
-
-    if (sortBy === "expiry") {
-      return new Date(a.expiryDate) - new Date(b.expiryDate);
-    }
-
-    return 0;
-  });
 
 
   async function removeFromWishlist(id) {
@@ -169,53 +154,60 @@ function App() {
   console.log("Current user:", user);
   console.log("Loading:", loading);
 
-  return (
-    <Routes>
 
-      <Route path="/"
+return (
+  <Routes>
+
+    {/* Public routes */}
+    <Route path="/login" element={<Login />} />
+    <Route path="/register" element={<Register />} />
+    <Route path="/verify-email" element={<VerifyEmail />} />
+
+    {/* All other pages require login */}
+    <Route element={<ProtectedRoute />}>
+
+      {/* Homepage */}
+      <Route
+        path="/"
         element={
           <div>
             <Navbar />
-            <Hero search={search} setSearch={setSearch} />
-            <div className="category-filters">
-              <button onClick={() => { setCategory("All"); scrollToTrending(); }}>All</button>
 
-              <button onClick={() => { setCategory("Fashion"); scrollToTrending(); }}>
+            <Hero search={search} setSearch={setSearch} />
+
+            <div className="category-filters">
+              <button onClick={() => {
+                setCategory("All");
+                scrollToTrending();
+              }}>
+                All
+              </button>
+
+              <button onClick={() => {
+                setCategory("Fashion");
+                scrollToTrending();
+              }}>
                 Fashion
               </button>
 
-              <button onClick={() => { setCategory("Beauty"); scrollToTrending(); }}>
+              <button onClick={() => {
+                setCategory("Beauty");
+                scrollToTrending();
+              }}>
                 Beauty
               </button>
             </div>
 
             <section className="trending-offers" ref={trendingRef}>
-
               <h2>Trending Deals</h2>
 
-              <div className="sort-container">
-                <label htmlFor="offer-sort">Sort by:</label>
-
-                <select id="offer-sort" value={sortBy} onChange={(event) => setSortBy(event.target.value)}>
-                  <option value="default">Default</option>
-                  <option value="highest">Highest Discount</option>
-                  <option value="expiry">Expiring Soon</option>
-                </select>
-
-              </div>
-
-
               <div className="offer-container">
-
                 {loadingOffers ? (
                   <p>Loading offers...</p>
-
                 ) : error ? (
                   <p>{error}</p>
-
-                ) : sortedOffers.length > 0 ? (
-
-                  sortedOffers.map((offer) => (
+                ) : filteredOffers.length > 0 ? (
+                  filteredOffers.map((offer) => (
                     <OfferCard
                       key={offer.id}
                       offer={offer}
@@ -225,59 +217,46 @@ function App() {
                       )}
                     />
                   ))
-
                 ) : (
                   <p>No offers found.</p>
                 )}
-
               </div>
-
             </section>
-
           </div>
-        } />
-
-      <Route path="/offer/:id"
-        element={<OfferDetails offers={offers}
-          loadingOffers={loadingOffers}
-          error={error}
-          addToWishlist={addToWishlist}
-          wishlistOffers={wishlistOffers} />}
+        }
       />
 
-
-      <Route path="/login"
-        element={<Login />}
+      {/* Other protected pages */}
+      <Route
+        path="/offer/:id"
+        element={
+          <OfferDetails
+            offers={offers}
+            loadingOffers={loadingOffers}
+            error={error}
+            addToWishlist={addToWishlist}
+            wishlistOffers={wishlistOffers}
+          />
+        }
       />
 
-      <Route path="/register"
-        element={<Register />}
+      <Route
+        path="/wishlist"
+        element={
+          <Wishlist
+            wishlistOffers={wishlistOffers}
+            removeFromWishlist={removeFromWishlist}
+          />
+        }
       />
 
-      <Route element={<ProtectedRoute />}>
+      <Route path="/profile" element={<Profile />} />
+      <Route path="/admin" element={<AdminDashboard />} />
 
-        <Route
-          path="/wishlist"
-          element={
-            <Wishlist
-              wishlistOffers={wishlistOffers}
-              removeFromWishlist={removeFromWishlist}
-            />
-          }
-        />
+    </Route>
+  </Routes>
+);
 
-        <Route path="/profile" element={<Profile />} />
-          <Route
-        path="/admin"
-        element={<AdminDashboard />}
-    />
-
-      </Route>
-
-      <Route path="/verify-email" element={<VerifyEmail />} />
-
-    </Routes>
-  );
 
 
 }
