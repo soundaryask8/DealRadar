@@ -13,6 +13,7 @@ import { useAuth } from "./hooks/useAuth";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Profile from "./pages/Profile";
 import { apiRequest, API_URL } from "./api";
+import AdminDashboard from "./pages/AdminDashboard";
 function App() {
 
   const [search, setSearch] = useState("");
@@ -266,6 +267,11 @@ function App() {
         />
 
         <Route path="/profile" element={<Profile />} />
+          <Route
+        path="/admin"
+        element={<AdminDashboard />}
+    />
+
       </Route>
 
       <Route path="/verify-email" element={<VerifyEmail />} />

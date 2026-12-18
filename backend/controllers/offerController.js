@@ -12,7 +12,7 @@ async function getOffers(req, res, next) {
 }
 
 
-async function createOffer(req, res) {
+async function createOffer(req, res,next) {
     try {
         const newOffer = req.body;
 
@@ -67,7 +67,7 @@ async function getOfferById(req, res, next) {
     }
 }
 
-async function updateOffer(req, res) {
+async function updateOffer(req, res,next) {
     try {
         const id = req.params.id;
         const updates = req.body;
@@ -88,7 +88,7 @@ async function updateOffer(req, res) {
     }
 }
 
-async function deleteOffer(req, res) {
+async function deleteOffer(req, res,next) {
     try {
         const id = req.params.id;
 

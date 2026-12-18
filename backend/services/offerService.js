@@ -22,6 +22,36 @@ async function createOffer(newOffer) {
 
     return offerKey;
 }
+
+
+async function saveCuelinksOffer(newOffer) {
+    // Check whether this Cuelinks offer was already saved
+    const snapshot = await db.collection("offers")
+        .where("sourceOfferId", "==", String(newOffer.sourceOfferId))
+        .limit(10)
+        .get();
+
+    const existingOffer = snapshot.docs.find(
+        (doc) => doc.data().source === "Cuelinks"
+    );
+
+    if (existingOffer) {
+        return {
+            id: existingOffer.id,
+            created: false
+        };
+    }
+
+    // Save only if it does not already exist
+    const id = await createOffer(newOffer);
+
+    return {
+        id,
+        created: true
+    };
+}
+
+
 async function getOfferById(id) {
     const doc = await db.collection("offers").doc(id).get();
 
@@ -77,6 +107,7 @@ async function deleteOffer(id) {
 module.exports = {
     getAllOffers,
     createOffer,
+    saveCuelinksOffer,
     getOfferById,
     searchOffersByCategory,
     updateOffer,
